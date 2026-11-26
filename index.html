@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Richiesta progetto KNX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ufficio tecnico, asciutto, operativo
+   IDEA: la scheda di commessa cartacea dell'ufficio progetti, con timbro di classe
+   PICTURE: il modulo stesso, con la barra di stato dei dati mancanti sempre visibile
+   COLOUR and TYPE: pietra, nero, rosso mattone; Schibsted Grotesk
+   LAYOUT: una colonna calma per il modulo, tabella rigata per il registro */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#111111,#eeeae4);--mute:light-dark(#5c5852,#a8a29a);--rule:light-dark(#cfcac2,#3a3531);--brick:light-dark(#c8371e,#e2583d);--brick-soft:light-dark(#f6ddd6,#3d211b);--ok:light-dark(#2f6b3a,#7fc28a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+header{padding:28px max(5vw,16px) 0;max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 20px}
+nav{display:flex;gap:4px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+nav a{padding:10px 18px;color:var(--ink);text-decoration:none;font-weight:500;border-radius:6px 6px 0 0;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px)}
+.col{max-width:760px}
+.note{background:var(--panel);border-left:4px solid var(--brick);padding:12px 16px;margin:0 0 20px;border-radius:0 6px 6px 0}
+.note.ok{border-color:var(--ok)}
+.classi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 28px}
+.classi label{background:var(--panel);border:2px solid var(--rule);border-radius:8px;padding:14px;cursor:pointer;display:block}
+.classi input{position:absolute;opacity:0}
+.classi label:has(input:checked){border-color:var(--brick);box-shadow:inset 0 0 0 1px var(--brick)}
+.classi label:has(input:focus-visible){outline:3px solid var(--brick);outline-offset:2px}
+.classi b{font-size:28px;line-height:1;display:block}
+.classi span{display:block;font-size:14px;color:var(--mute)}
+.classi em{font-style:normal;font-weight:700;font-size:14px;color:var(--brick)}
+section.g{background:var(--panel);border-radius:8px;padding:20px;margin:0 0 14px;border:1px solid var(--rule)}
+section.g h2{font-size:20px;margin:0 0 14px;display:flex;justify-content:space-between;gap:8px}
+section.g h2 small{font-size:13px;font-weight:500;color:var(--mute)}
+.f{margin:0 0 16px}.f:last-child{margin-bottom:0}
+.f>label,.f legend{display:flex;gap:8px;align-items:baseline;font-weight:500;margin:0 0 6px;padding:0;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:500;color:var(--mute);white-space:nowrap}
+.tag.o{color:var(--brick)}
+input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;min-height:44px}
+textarea{min-height:88px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--brick);outline-offset:1px}
+fieldset{border:0;padding:0;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;align-items:center;gap:8px;border:1px solid var(--rule);border-radius:22px;padding:8px 14px;min-height:44px;cursor:pointer;background:var(--bg)}
+.chips label:has(input:checked){border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chips input{width:18px;height:18px;accent-color:var(--brick)}
+.miss input,.miss select,.miss textarea,.miss .chips label{border-color:var(--brick)}
+.miss>label::after,.miss legend::after{content:"manca";color:var(--brick);font-size:13px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);padding:12px max(5vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:5}
+.bar p{margin:0;flex:1 1 260px;font-weight:500}
+.bar p b{color:var(--brick)}
+button{font:inherit;font-weight:500;min-height:44px;padding:0 18px;border-radius:6px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button.main{background:var(--brick);border-color:var(--brick);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.stats div{background:var(--panel);border-radius:8px;padding:14px;border:1px solid var(--rule)}
+.stats b{display:block;font-size:clamp(28px,4vw,40px);line-height:1}
+.stats span{font-size:14px;color:var(--mute)}
+.stats .warn b{color:var(--brick)}
+.filters{display:flex;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.filters>*{flex:1 1 200px;width:auto}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--rule);vertical-align:top;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:500;border-bottom:2px solid var(--ink)}
+td select{min-height:40px;padding:6px 8px;font-size:15px}
+td.nw{white-space:nowrap}
+.late{color:var(--brick);font-weight:700}
+.cls{display:inline-block;border:2px solid var(--ink);border-radius:4px;padding:0 7px;font-weight:700}
+.det td{background:var(--bg)}
+.det dl{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:4px 16px;margin:0 0 12px}
+.det dt{color:var(--mute)}.det dd{margin:0}
+.det h3{font-size:15px;margin:14px 0 6px}
+.chklist{display:grid;gap:6px;margin:0 0 14px}.chklist label{display:flex;gap:10px;align-items:flex-start;min-height:36px;padding:6px 8px;border-radius:6px;background:var(--panel);cursor:pointer}.chklist label.off{opacity:.45;cursor:default}.chklist input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--brick)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts button{min-height:40px;padding:0 12px;font-size:15px}
+.empty{background:var(--panel);padding:28px;border-radius:8px;text-align:center;color:var(--mute)}
+.mark{font-size:13px;color:var(--mute);margin-top:10px}
+.who{margin-left:auto;align-self:center;font-size:14px;color:var(--mute);display:flex;gap:10px;align-items:center}.who button{min-height:36px;padding:0 10px;font-size:14px;border-width:1px}
+.login{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:9;padding:16px}.loginBox{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:24px;width:min(360px,100%);display:grid;gap:8px}.loginBox h2{margin:0;font-size:26px}.lerr{color:var(--brick);min-height:1.2em;margin:0}
+#copyBox{width:100%;min-height:200px;margin-top:10px}
+[hidden]{display:none!important}
+@media(max-width:600px){.classi,.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.classi label:last-child{grid-column:span 2}.det dl{grid-template-columns:minmax(0,1fr)}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr.det td{padding-inline-start:10px}.stack tr.det td::before{display:none}}
+@media(prefers-reduced-motion:no-preference){section.g{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <h1>Richiesta progetto KNX</h1>
+  <p class="sub">Prevendita e progettazione · RemataTarlazzi, Divisione ITS</p>
+  <nav><a href="#nuova" id="navN">Nuova richiesta</a><a href="#registro" id="navR">Registro</a><span class="who" id="who"></span></nav>
+</header>
+<div id="login" class="login" hidden><form id="loginForm" class="loginBox"><h2>Accesso</h2><p class="sub" style="margin:0 0 14px">Ufficio Prevendita KNX</p><label for="lu">Nome</label><select id="lu"></select><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"><p id="lerr" class="lerr"></p><button class="main" type="submit">Entra</button></form></div>
+<main id="app" hidden>
+  <div id="viewN" class="col">
+    <div id="dbNote" class="note" hidden>Registro non raggiungibile: puoi compilare la scheda e copiare il riepilogo, ma non salvarla. Riprova tra poco.</div>
+    <div id="editNote" class="note" hidden></div>
+    <div id="done" class="note ok" hidden></div>
+    <h2 style="font-size:20px;margin:0 0 10px">Classe di progetto</h2>
+    <div class="classi" id="classi"></div>
+    <div id="indNote" class="note" hidden>Richiesta con parte industriale o PLC: segnalala anche all'automazione industriale (Daniele Di Matteo).</div>
+    <form id="form" novalidate></form>
+    <div id="copyWrap" hidden><textarea id="copyBox" readonly></textarea></div>
+  </div>
+  <div id="viewR" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="filters"><select id="fStato" aria-label="Filtro stato"></select><input type="search" id="fTxt" placeholder="Cerca cliente, commerciale, codice" aria-label="Cerca"></div>
+    <div id="regNote" class="note" hidden></div>
+    <div id="reg"></div>
+  </div>
+</main>
+<div class="bar" id="bar" hidden><p id="barTxt"></p><button type="button" id="bCopy">Copia riepilogo</button><button type="button" class="main" id="bSend">Invia all'ufficio</button></div>
+<script>
+{
+const G=['Richiesta','Soggetti','Intervento','Edificio','Documenti','Funzioni','Comandi','Vincoli','Uscita'];
+const CL={A:{n:'Standard',d:2,ex:'Appartamento, pacchetto, solo BOM'},B:{n:'Media',d:5,ex:'Villa, piccolo ufficio, progetto con relazione'},C:{n:'Complessa',d:10,ex:'Gara, terziario, hotel, integrazioni'}};
+const F=[
+{id:'commerciale',g:0,l:'Commerciale',t:'text',r:'OOO'},
+{id:'scadenza',g:0,l:'Scadenza offerta',t:'date',r:'OOO'},
+{id:'offerta',g:0,l:'Numero offerta o opportunità',t:'text',r:'FOO'},
+{id:'cliente',g:1,l:'Cliente finale',t:'text',r:'OOO'},
+{id:'installatore',g:1,l:'Installatore e contatto',t:'text',r:'OOO',ph:'Ditta, nome, telefono'},
+{id:'progettista',g:1,l:'Progettista o studio, contatto tecnico',t:'text',r:'-FO'},
+{id:'intervento',g:2,l:'Tipo di intervento',t:'sel',o:['Nuovo impianto','Ristrutturazione','Ampliamento di impianto KNX esistente'],r:'OOO'},
+{id:'esistente',g:2,l:'Impianto esistente: marca, progetto ETS disponibile, stato',t:'area',r:'OOO',sh:v=>v.intervento==='Ampliamento di impianto KNX esistente'},
+{id:'tipologia',g:3,l:'Tipologia di edificio',t:'sel',o:['Appartamento','Villa','Ufficio','Hotel','Negozio','Industriale','Altro'],r:'OOO'},
+{id:'localita',g:3,l:'Località',t:'text',r:'FOO'},
+{id:'superficie',g:3,l:'Superficie (m²)',t:'num',r:'FOO'},
+{id:'piani',g:3,l:'Numero di piani',t:'num',r:'FOO'},
+{id:'unita',g:3,l:'Ambienti o unità (camere, uffici, appartamenti)',t:'text',r:'OOO',ph:'Es. 6 ambienti, 40 camere'},
+{id:'planimetrie',g:4,l:'Planimetrie (DWG o PDF)',t:'sel',o:['Disponibili','Non disponibili'],r:'FOO'},
+{id:'capitolato',g:4,l:'Capitolato e computo',t:'chk',o:['Capitolato','Computo metrico','Voci di gara','Nessuno'],r:'-FO'},
+{id:'schemi',g:4,l:'Schemi dei quadri elettrici',t:'sel',o:['Disponibili','Non disponibili'],r:'-FF'},
+{id:'doclink',g:4,l:'Dove sono i file',t:'text',r:'FOO',ph:'Cartella condivisa, link o mail di riferimento'},
+{id:'luci',g:5,l:'Punti luce on/off',t:'num',r:'OOO'},
+{id:'dimmer',g:5,l:'Punti luce dimmerati',t:'num',r:'OOO'},
+{id:'dimtipo',g:5,l:'Tipo di regolazione',t:'sel',o:['DALI','0-10 V','Taglio di fase','Da definire'],r:'OOO',sh:v=>+v.dimmer>0},
+{id:'motori',g:5,l:'Motori tapparelle, tende, oscuranti',t:'num',r:'OOO'},
+{id:'clima',g:5,l:'Impianto di climatizzazione',t:'sel',o:['Radiante','Fan coil','VRF / VRV','Split','Misto','Nessuno'],r:'OOO'},
+{id:'zone',g:5,l:'Zone clima',t:'num',r:'OOO',sh:v=>!!v.clima&&v.clima!=='Nessuno'},
+{id:'energia',g:5,l:'Gestione carichi ed energia',t:'chk',o:['Contatori','Priorità carichi','Fotovoltaico','Ricarica auto','Nessuna'],r:'FOO'},
+{id:'integrazioni',g:5,l:'Integrazioni',t:'chk',o:['Antintrusione','Videocitofonia','TVCC','Controllo accessi','Audio','Nessuna'],r:'FOO'},
+{id:'supervisione',g:5,l:'Supervisione',t:'chk',o:['Touch panel','App','Server','Accesso remoto','Nessuna'],r:'OOO'},
+{id:'altro',g:5,l:'Altre funzioni',t:'chk',o:['Stazione meteo','Irrigazione','Prese comandate','Scenari'],r:'FFF'},
+{id:'serie',g:6,l:'Serie civile e placche',t:'text',r:'OOO',ph:'Marca e serie'},
+{id:'pulsanti',g:6,l:'Tipo di comandi',t:'sel',o:['Pulsanti tradizionali con interfaccia','Pulsanti KNX','Misto','Da definire'],r:'OOO'},
+{id:'marcamode',g:7,l:'Marca',t:'sel',o:['Marca richiesta','Marca libera','Marche escluse'],r:'OOO'},
+{id:'marca',g:7,l:'Quale marca o quali escluse',t:'text',r:'OOO',sh:v=>!!v.marcamode&&v.marcamode!=='Marca libera'},
+{id:'equivalenti',g:7,l:'Equivalenti ammessi',t:'sel',o:['Sì','No','Non specificato'],r:'OOO'},
+{id:'fascia',g:7,l:'Fascia',t:'sel',o:['Base','Media','Alta'],r:'FOO'},
+{id:'budget',g:7,l:'Budget indicativo',t:'text',r:'FOO'},
+{id:'tempi',g:7,l:'Tempi di cantiere',t:'text',r:'-FO'},
+{id:'protocolli',g:7,l:'Protocolli o sistemi esterni',t:'chk',o:['Modbus','BACnet','BMS','PLC / automazione industriale','Nessuno'],r:'-OO'},
+{id:'uscita',g:8,l:'Cosa serve',t:'sel',o:['Solo BOM','BOM e relazione','Progetto completo','Progetto completo con tabella di conformità'],r:'OOO'},
+{id:'incontro',g:8,l:'Incontro tecnico con cliente o progettista',t:'sel',o:['Sì','No'],r:'FFO'},
+{id:'note',g:8,l:'Note',t:'area',r:'FFF'}];
+const TRIG=new Set(['intervento','dimmer','clima','marcamode']);
+const STATI=['Nuova','Dati mancanti','In lavorazione','In revisione','Consegnata','Vinta','Persa'];
+const APERTI=new Set(STATI.slice(0,4));
+const TIT=['','Matteo Vizzani','Pietro Masciulli'];
+const CHECK=["C'è tutto quello che chiede il capitolato o il cliente","Le ipotesi sui dati mancanti sono scritte","Marca e fascia di prezzo sono quelle richieste","Linee, router e alimentatori sono giusti per il numero di dispositivi","Ogni funzione ha i suoi dispositivi, niente pezzi in più o in meno","Codici del listino in vigore, niente prodotti fuori produzione","Ci sono gli accessori: alimentatori, cavo bus, interfacce, quadri","Relazione coerente con distinta e schema, niente testo di modello rimasto","Numero di revisione, data e sigle"];
+const REQ_A=[2,4,5,6];
+const chkIdx=r=>r.classe==='A'?REQ_A:CHECK.map((_,i)=>i);
+const chkDone=r=>{const c=r.check||{};return chkIdx(r).filter(i=>c['v'+i]).length};
+const chkOk=r=>chkDone(r)===chkIdx(r).length;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const today=()=>new Date().toISOString().slice(0,10);
+const addWork=(iso,n)=>{const d=new Date(iso+'T12:00:00');while(n>0){d.setDate(d.getDate()+1);const w=d.getDay();if(w>0&&w<6)n--}return d.toISOString().slice(0,10)};
+const it=iso=>iso?new Date(iso.slice(0,10)+'T12:00:00').toLocaleDateString('it-IT'):'—';
+
+let cl='B',v={},editId=null,editPrev=null,tried=false,db=null,user=null,canWrite=true,rows=[],openDet=null;
+const draft=ls.get('rk-draft');if(draft&&draft.v){v=draft.v;cl=draft.cl||'B'}
+if(!v.commerciale){const c=ls.get('rk-comm');if(c)v.commerciale=c}
+const ci=()=>'ABC'.indexOf(cl);
+const req=f=>f.r[ci()];
+const visible=f=>req(f)!=='-'&&(!f.sh||f.sh(v));
+const empty=x=>x==null||x===''||(Array.isArray(x)&&!x.length);
+const missing=()=>F.filter(f=>visible(f)&&req(f)==='O'&&empty(v[f.id]));
+const industrial=()=>(v.protocolli||[]).includes('PLC / automazione industriale')||v.tipologia==='Industriale';
+
+function renderClassi(){
+  $('classi').innerHTML=Object.entries(CL).map(([k,c])=>`<label><input type="radio" name="cl" value="${k}" ${k===cl?'checked':''}><b>${k}</b>${c.n}<span>${c.ex}</span><em>${c.d} giorni lavorativi${k==='C'?' minimo':''}</em></label>`).join('');
+}
+function fieldHtml(f){
+  const r=req(f),val=v[f.id],tag=r==='O'?'<span class="tag o">obbligatorio</span>':'<span class="tag">facoltativo</span>';
+  const miss=tried&&r==='O'&&empty(val)?' miss':'';
+  const id='f-'+f.id;
+  if(f.t==='chk'){const a=val||[];return `<fieldset class="f${miss}" data-id="${f.id}"><legend>${esc(f.l)} ${tag}</legend><div class="chips">${f.o.map(o=>`<label><input type="checkbox" value="${esc(o)}" ${a.includes(o)?'checked':''}>${esc(o)}</label>`).join('')}</div></fieldset>`}
+  let inp;
+  if(f.t==='sel')inp=`<select id="${id}" data-id="${f.id}"><option value="">Scegli…</option>${f.o.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  else if(f.t==='area')inp=`<textarea id="${id}" data-id="${f.id}">${esc(val||'')}</textarea>`;
+  else inp=`<input id="${id}" data-id="${f.id}" type="${f.t==='num'?'number':f.t}" ${f.t==='num'?'min="0" inputmode="numeric"':''} value="${esc(val??'')}" placeholder="${esc(f.ph||'')}">`;
+  return `<div class="f${miss}"><label for="${id}">${esc(f.l)} ${tag}</label>${inp}</div>`;
+}
+function renderForm(){
+  $('form').innerHTML=G.map((g,gi)=>{const fs=F.filter(f=>f.g===gi&&visible(f));if(!fs.length)return '';const n=fs.filter(f=>req(f)==='O').length;return `<section class="g"><h2>${g}<small>${n} obbligatori</small></h2>${fs.map(fieldHtml).join('')}</section>`}).join('');
+  updBar();
+}
+function updBar(){
+  const m=missing().length;
+  $('barTxt').innerHTML=m?`Mancano <b>${m}</b> dati obbligatori per la classe ${cl}`:`Dati completi per la classe ${cl} · consegna prevista ${it(addWork(today(),CL[cl].d))}`;
+  $('bSend').textContent=m?'Invia con dati mancanti':(editId?'Salva modifiche':"Invia all'ufficio");
+  $('bSend').disabled=!db||!canWrite;
+  $('indNote').hidden=!industrial();
+  ls.set('rk-draft',{v,cl});
+}
+$('classi').addEventListener('change',e=>{if(e.target.name==='cl'){cl=e.target.value;renderForm()}});
+$('form').addEventListener('input',e=>{
+  const fs=e.target.closest('fieldset[data-id]');
+  if(fs){const id=fs.dataset.id;const t=e.target;
+    if(t.checked&&/^Nessun/.test(t.value))fs.querySelectorAll('input').forEach(i=>{if(i!==t)i.checked=false});
+    else if(t.checked)fs.querySelectorAll('input').forEach(i=>{if(/^Nessun/.test(i.value))i.checked=false});
+    v[id]=[...fs.querySelectorAll('input:checked')].map(i=>i.value);
+  }else if(e.target.dataset.id){v[e.target.dataset.id]=e.target.value}
+  if(tried){const box=e.target.closest('.f');const f=F.find(x=>x.id===(fs?fs.dataset.id:e.target.dataset.id));if(box&&f)box.classList.toggle('miss',req(f)==='O'&&empty(v[f.id]))}
+  updBar();
+});
+$('form').addEventListener('change',e=>{if(TRIG.has(e.target.dataset.id)){renderForm();const el=$('f-'+e.target.dataset.id);if(el)el.focus()}});
+
+function summary(rec){
+  const vv=rec.v,c=rec.classe;const L=[`RICHIESTA PROGETTO KNX ${rec.codice||''}`.trim(),`Classe ${c} – ${CL[c].n}`];
+  G.forEach((g,gi)=>{const fs=F.filter(f=>f.g===gi&&f.r['ABC'.indexOf(c)]!=='-'&&(!f.sh||f.sh(vv))&&!empty(vv[f.id]));if(!fs.length)return;L.push('',g.toUpperCase());fs.forEach(f=>{let x=vv[f.id];if(Array.isArray(x))x=x.join(', ');if(f.t==='date')x=it(x);L.push(`${f.l}: ${x}`)})});
+  const m=F.filter(f=>f.r['ABC'.indexOf(c)]==='O'&&(!f.sh||f.sh(vv))&&empty(vv[f.id]));
+  if(m.length)L.push('','DATI MANCANTI',...m.map(f=>'- '+f.l));
+  return L.join('\n');
+}
+async function copy(txt){
+  try{await navigator.clipboard.writeText(txt);return true}catch(e){$('copyWrap').hidden=false;$('copyBox').value=txt;$('copyBox').select();return false}
+}
+$('bCopy').addEventListener('click',async()=>{const ok=await copy(summary({v,classe:cl,codice:editId}));$('bCopy').textContent=ok?'Copiato':'Seleziona e copia';setTimeout(()=>$('bCopy').textContent='Copia riepilogo',1800)});
+
+$('bSend').addEventListener('click',async()=>{
+  if(!db)return;
+  const m=missing();tried=true;
+  if(m.length&&!$('bSend').dataset.sure){renderForm();$('bSend').dataset.sure='1';$('barTxt').innerHTML=`Mancano <b>${m.length}</b> dati: la richiesta entra come <b>Dati mancanti</b> e la consegna non parte. Premi di nuovo per confermare.`;return}
+  delete $('bSend').dataset.sure;
+  const now=new Date().toISOString();const p=editPrev||{};
+  const completa=m.length?null:(p.completa&&p.classe===cl&&!p.mancanti?p.completa:today());
+  let stato=p.stato||'Nuova';
+  if(m.length&&(stato==='Nuova'||!editId))stato='Dati mancanti';
+  if(!m.length&&stato==='Dati mancanti')stato='Nuova';
+  const codice=editId||('R-'+now.slice(2,10).replace(/-/g,'')+'-'+now.slice(11,16).replace(':','')+'-'+Math.random().toString(36).slice(2,5).toUpperCase());
+  const rec={codice,classe:cl,v:JSON.parse(JSON.stringify(v)),stato,titolare:p.titolare||'',creata:p.creata||now,aggiornata:now,completa,consegna:completa?addWork(completa,CL[cl].d):null,mancanti:m.length,industriale:industrial()};
+  $('bSend').disabled=true;
+  try{
+    await api('POST',{rec});load();
+    ls.set('rk-comm',v.commerciale||'');
+    $('done').hidden=false;$('done').textContent=`${editId?'Modifiche salvate':'Richiesta inviata'}: ${codice} · stato ${stato}${rec.consegna?' · consegna prevista '+it(rec.consegna):''}.`;
+    v={commerciale:v.commerciale};editId=null;editPrev=null;tried=false;$('editNote').hidden=true;
+    ls.set('rk-draft',null);renderForm();scrollTo({top:0,behavior:'smooth'});
+  }catch(e){
+    $('done').hidden=false;$('done').classList.remove('ok');$('done').textContent='Salvataggio non riuscito: '+(e&&e.message||'riprova tra poco')+'.';
+  }finally{updBar()}
+});
+
+/* registro */
+$('fStato').innerHTML=['Aperte','Tutte',...STATI].map(s=>`<option>${s}</option>`).join('');
+$('fStato').addEventListener('change',renderReg);$('fTxt').addEventListener('input',renderReg);
+function isLate(r){return r.consegna&&APERTI.has(r.stato)&&r.consegna<today()}
+function renderReg(){
+  const ap=rows.filter(r=>APERTI.has(r.stato));
+  $('stats').innerHTML=[[ap.length,'Aperte'],[rows.filter(isLate).length,'In ritardo','warn'],[ap.filter(r=>!r.titolare).length,'Da assegnare'],[rows.filter(r=>r.stato==='Dati mancanti').length,'Dati mancanti']].map(([n,l,c])=>`<div class="${c||''}"><b>${n}</b><span>${l}</span></div>`).join('');
+  const fs=$('fStato').value,q=$('fTxt').value.trim().toLowerCase();
+  const list=rows.filter(r=>(fs==='Tutte'||(fs==='Aperte'?APERTI.has(r.stato):r.stato===fs))&&(!q||[r.codice,r.v?.cliente,r.v?.commerciale,r.v?.installatore].join(' ').toLowerCase().includes(q)));
+  if(!rows.length){$('reg').innerHTML='<div class="empty">Nessuna richiesta nel registro. Le richieste inviate dal modulo compaiono qui.</div>';return}
+  if(!list.length){$('reg').innerHTML='<div class="empty">Nessuna richiesta con questi filtri.</div>';return}
+  const dis=canWrite?'':'disabled';
+  $('reg').innerHTML=`<table class="stack"><thead><tr><th>Codice</th><th>Cliente</th><th>Classe</th><th>Commerciale</th><th>Scadenza offerta</th><th>Consegna</th><th>Stato</th><th>Titolare</th><th></th></tr></thead><tbody>${list.map(r=>{
+    const vv=r.v||{};const late=isLate(r);
+    const row=`<tr><td class="nw">${esc(r.codice)}${r.industriale?' · <span title="Parte industriale">IND</span>':''}</td><td>${esc(vv.cliente||'—')}</td><td><span class="cls">${esc(r.classe)}</span></td><td>${esc(vv.commerciale||'—')}</td><td class="nw">${it(vv.scadenza)}</td><td class="nw ${late?'late':''}">${r.consegna?it(r.consegna)+(late?' · in ritardo':''):'in attesa dati'}</td><td><select data-k="stato" data-c="${esc(r.codice)}" aria-label="Stato" ${dis}>${STATI.map(s=>`<option ${s===r.stato?'selected':''}>${s}</option>`).join('')}</select></td><td><select data-k="titolare" data-c="${esc(r.codice)}" aria-label="Titolare" ${dis}>${TIT.map(t=>`<option value="${t}" ${t===r.titolare?'selected':''}>${t||'Da assegnare'}</option>`).join('')}</select></td><td><div class="acts"><button type="button" data-a="det" data-c="${esc(r.codice)}">${openDet===r.codice?'Chiudi':'Dettagli'}</button>${canWrite?`<button type="button" data-a="edit" data-c="${esc(r.codice)}">Modifica</button>`:''}</div></td></tr>`;
+    if(openDet!==r.codice)return row;
+    const c=r.classe;
+    const det=G.map((g,gi)=>{const fs=F.filter(f=>f.g===gi&&f.r['ABC'.indexOf(c)]!=='-'&&(!f.sh||f.sh(vv)));if(!fs.length)return '';return `<h3>${g}</h3><dl>${fs.map(f=>{let x=vv[f.id];if(Array.isArray(x))x=x.join(', ');if(f.t==='date')x=x?it(x):'';const m=empty(x)&&f.r['ABC'.indexOf(c)]==='O';return `<dt>${esc(f.l)}</dt><dd${m?' class="late"':''}>${m?'manca':esc(x||'—')}</dd>`}).join('')}</dl>`}).join('');
+    const need=new Set(chkIdx(r)),cc=r.check||{};
+    const chk=`<h3>Checklist di consegna · ${chkDone(r)}/${need.size}${chkOk(r)?' · completa':''}</h3><p class="mark" style="margin:0 0 8px">La compila chi non ha fatto il progetto.${r.classe==='A'?' Per il tipo A servono solo le voci evidenziate.':''}</p><div class="chklist">${CHECK.map((t,i)=>need.has(i)?`<label><input type="checkbox" data-chk="${i}" data-c="${esc(r.codice)}" ${cc['v'+i]?'checked':''} ${dis}>${esc(t)}</label>`:`<label class="off"><input type="checkbox" disabled>${esc(t)}</label>`).join('')}</div>`;
+    return row+`<tr class="det"><td colspan="9">${chk}${det}<div class="acts"><button type="button" data-a="copy" data-c="${esc(r.codice)}">Copia riepilogo</button></div><p class="mark">Creata ${it(r.creata)} · aggiornata ${it(r.aggiornata)}</p></td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+$('reg').addEventListener('change',async e=>{
+  const s=e.target;if(!db)return;
+  if(s.dataset.chk!=null){const r=rows.find(x=>x.codice===s.dataset.c);if(!r)return;s.disabled=true;
+    try{await api('PATCH',{codice:r.codice,check:{['v'+s.dataset.chk]:s.checked}});r.check={...(r.check||{}),['v'+s.dataset.chk]:s.checked};renderReg()}
+    catch(err){s.checked=!s.checked;$('regNote').hidden=false;$('regNote').textContent='Spunta non salvata, riprova.'}
+    finally{s.disabled=!canWrite}return}
+  if(!s.dataset.k)return;
+  if(s.dataset.k==='stato'&&s.value==='Consegnata'){const r=rows.find(x=>x.codice===s.dataset.c);if(r&&!chkOk(r)){s.value=r.stato;openDet=r.codice;renderReg();$('regNote').hidden=false;$('regNote').textContent=`${r.codice}: completa la checklist di consegna prima di segnarla come Consegnata.`;return}}
+  s.disabled=true;
+  try{const out=await api('PATCH',{codice:s.dataset.c,[s.dataset.k]:s.value});const i=rows.findIndex(x=>x.codice===out.rec.codice);if(i>=0)rows[i]=out.rec}
+  catch(err){$('regNote').hidden=false;$('regNote').textContent='Modifica non salvata: '+(err&&err.message||'riprova')+'.'}
+  finally{s.disabled=!canWrite}
+});
+$('reg').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const r=rows.find(x=>x.codice===b.dataset.c);if(!r)return;
+  if(b.dataset.a==='det'){openDet=openDet===r.codice?null:r.codice;renderReg()}
+  if(b.dataset.a==='copy'){const ok=await copy(summary(r));b.textContent=ok?'Copiato':'Copia dal modulo'}
+  if(b.dataset.a==='edit'){editId=r.codice;editPrev=r;cl=r.classe;v=JSON.parse(JSON.stringify(r.v||{}));tried=true;$('editNote').hidden=false;$('editNote').textContent=`Stai modificando ${r.codice} (stato ${r.stato}).`;$('done').hidden=true;location.hash='nuova';renderClassi();renderForm()}
+});
+
+function route(){
+  const reg=location.hash==='#registro';
+  $('viewN').hidden=reg;$('viewR').hidden=!reg;$('bar').hidden=reg||!user;
+  $('navN').toggleAttribute('aria-current',!reg);$('navR').toggleAttribute('aria-current',reg);
+  if(reg)$('navR').setAttribute('aria-current','page');else $('navN').setAttribute('aria-current','page');
+  document.body.style.paddingBottom=reg?'24px':'110px';
+}
+addEventListener('hashchange',route);
+renderClassi();renderForm();route();
+$('reg').innerHTML='<div class="empty">Caricamento del registro…</div>';
+
+async function api(method,body){
+  const r=await fetch('/api/richieste',{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
+  if(r.status===401){showLogin();throw new Error('sessione scaduta, rientra')}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||('errore '+r.status));
+  return j;
+}
+let loading=false;
+async function load(){
+  if(loading)return;loading=true;
+  try{const j=await api('GET');rows=j.rows||[];$('regNote').hidden=true;$('dbNote').hidden=true;db=true;renderReg()}
+  catch(e){$('regNote').hidden=false;$('regNote').textContent='Registro non raggiungibile: '+e.message+'.'}
+  finally{loading=false;updBar()}
+}
+function showLogin(){$('login').hidden=false;$('app').hidden=true;$('bar').hidden=true}
+function showApp(name){
+  user=name;$('login').hidden=true;$('app').hidden=false;route();
+  $('who').innerHTML='';const sp=document.createElement('span');sp.textContent=name;const b=document.createElement('button');b.type='button';b.textContent='Esci';
+  b.onclick=async()=>{await fetch('/api/login',{method:'DELETE'});location.reload()};$('who').append(sp,b);
+  load();
+}
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('lerr').textContent='';
+  const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:$('lu').value,password:$('lp').value})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){$('lerr').textContent=j.error||'Accesso non riuscito';return}
+  $('lp').value='';showApp(j.user);
+});
+(async()=>{
+  try{
+    const r=await fetch('/api/login',{credentials:'same-origin'});const j=await r.json();
+    $('lu').innerHTML=(j.users||[]).map(u=>`<option>${esc(u)}</option>`).join('');
+    if(!(j.users||[]).length){$('lerr').textContent='Utenti non configurati (variabile APP_USERS).'}
+    if(j.user)showApp(j.user);else showLogin();
+  }catch(e){showLogin();$('lerr').textContent='Server non raggiungibile.'}
+  setInterval(()=>{if(user&&!document.hidden)load()},30000);
+})();
+}
+</script>
+</body>
+</html>
