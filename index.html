@@ -63,7 +63,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .stats span{font-size:14px;color:var(--mute)}
 .stats .warn b{color:var(--brick)}
 .filters{display:flex;gap:10px;margin:0 0 14px;flex-wrap:wrap}
-.filters>*{flex:1 1 200px;width:auto}
+.filters>*{flex:1 1 200px;width:auto}.filters .exp{flex:0 0 auto}
 table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:8px;overflow:hidden}
 th,td{text-align:left;padding:10px;border-bottom:1px solid var(--rule);vertical-align:top;font-size:15px}
 th{font-size:13px;color:var(--mute);font-weight:500;border-bottom:2px solid var(--ink)}
@@ -110,7 +110,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   </div>
   <div id="viewR" hidden>
     <div class="stats" id="stats"></div>
-    <div class="filters"><select id="fStato" aria-label="Filtro stato"></select><input type="search" id="fTxt" placeholder="Cerca cliente, commerciale, codice" aria-label="Cerca"></div>
+    <div class="filters"><select id="fStato" aria-label="Filtro stato"></select><input type="search" id="fTxt" placeholder="Cerca cliente, commerciale, codice" aria-label="Cerca"><button type="button" id="bExp" class="exp">Esporta Excel</button></div>
     <div id="regNote" class="note" hidden></div>
     <div id="reg"></div>
   </div>
@@ -264,6 +264,22 @@ $('bSend').addEventListener('click',async()=>{
 /* registro */
 $('fStato').innerHTML=['Aperte','Tutte',...STATI].map(s=>`<option>${s}</option>`).join('');
 $('fStato').addEventListener('change',renderReg);$('fTxt').addEventListener('input',renderReg);
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>ko(new Error('libreria Excel non caricata'));document.head.append(sc)})}
+$('bExp').addEventListener('click',async()=>{
+  const b=$('bExp');b.disabled=true;b.textContent='Preparo…';
+  try{
+    await load();await loadXLSX();
+    const d=x=>x?x.slice(0,10):'';
+    const data=rows.map(r=>{const vv=r.v||{};const o={Codice:r.codice,Classe:r.classe,Stato:r.stato,Titolare:r.titolare||'','Creata il':d(r.creata),'Consegna prevista':d(r.consegna),'Dati mancanti':r.mancanti||0,'Checklist':`${chkDone(r)}/${chkIdx(r).length}`,'Parte industriale':r.industriale?'Sì':'','Creata da':r.autore||'','Ultima modifica':d(r.aggiornata),'Modificata da':r.modificataDa||''};
+      F.forEach(f=>{let x=vv[f.id];if(Array.isArray(x))x=x.join(', ');o[f.l]=x??''});return o});
+    const ws=XLSX.utils.json_to_sheet(data.length?data:[{Codice:'Nessuna richiesta'}]);
+    ws['!cols']=Object.keys(data[0]||{Codice:1}).map(k=>({wch:Math.min(40,Math.max(10,k.length+2))}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Registro');
+    XLSX.writeFile(wb,`registro-prevendita-knx-${today()}.xlsx`);
+    b.textContent='Esportato';
+  }catch(e){$('regNote').hidden=false;$('regNote').textContent='Esportazione non riuscita: '+e.message+'.';b.textContent='Esporta Excel'}
+  finally{b.disabled=false;setTimeout(()=>b.textContent='Esporta Excel',2000)}
+});
 function isLate(r){return r.consegna&&APERTI.has(r.stato)&&r.consegna<today()}
 function renderReg(){
   const ap=rows.filter(r=>APERTI.has(r.stato));
